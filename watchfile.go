@@ -27,8 +27,9 @@ type watcher struct {
 	watchSet map[string]bool
 }
 
-// Extend discovers resolved file paths from sibling plugins and sets
-// up fsnotify watches. Called after all Walkers have resolved their paths.
+// Extend discovers resolved file paths from sibling file plugins and
+// sets up fsnotify watches. Runs during Parse, after file walkers have
+// resolved their paths.
 func (e *watcher) Extend(ps []plugins.Plugin) error {
 	paths := file.FilePaths(ps)
 	if len(paths) == 0 {
