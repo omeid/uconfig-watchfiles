@@ -4,7 +4,7 @@ go 1.26.1
 
 require (
 	github.com/fsnotify/fsnotify v1.9.0
-	github.com/omeid/uconfig v0.14.0
+	github.com/omeid/uconfig v0.16.0
 )
 
 require (

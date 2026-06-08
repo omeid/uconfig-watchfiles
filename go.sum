@@ -2,8 +2,8 @@ github.com/fsnotify/fsnotify v1.9.0 h1:2Ml+OJNzbYCTzsxtv8vKSFD9PbJjmhYF14k/jKC7S
 github.com/fsnotify/fsnotify v1.9.0/go.mod h1:8jBTzvmWwFyi3Pb8djgCCO5IBqzKJ/Jwo8TRcHyHii0=
 github.com/google/go-cmp v0.5.8 h1:e6P7q2lk1O+qJJb4BtCQXlK8vWEO8V1ZeuEdJNOqZyg=
 github.com/google/go-cmp v0.5.8/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
-github.com/omeid/uconfig v0.14.0 h1:tVC5F6CbHzzYbmPPG5BIXgEMz/OKthH7K4lx7KjNRbA=
-github.com/omeid/uconfig v0.14.0/go.mod h1:cRdhUZGtlGMfU5uU8+pPqcaJhi2ZnYgmGTnro1A/ALI=
+github.com/omeid/uconfig v0.16.0 h1:fwxbMWYukpi5gwnNwDgSzVGq4i25NqfT2O49nmVaePI=
+github.com/omeid/uconfig v0.16.0/go.mod h1:BJkI08lAep5htsfFdlmyM5Nv3cDGQeswY/kNB2EAIto=
 golang.org/x/exp v0.0.0-20240325151524-a685a6edb6d8 h1:aAcj0Da7eBAtrTp03QXWvm88pSyOt+UgdZw2BFZ+lEw=
 golang.org/x/exp v0.0.0-20240325151524-a685a6edb6d8/go.mod h1:CQ1k9gNrJ50XIzaKCRR2hssIjF07kZFEiieALBM/ARQ=
 golang.org/x/sys v0.13.0 h1:Af8nKPmuFypiUBjVoU9V20FiaFXOcuZI21p0ycVYYGE=

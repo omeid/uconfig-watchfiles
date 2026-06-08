@@ -8,11 +8,11 @@ package watchfiles
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/omeid/uconfig/plugins"
-	"github.com/omeid/uconfig/plugins/file"
 )
 
 // New returns a plugin that watches all file-backed plugins for changes.
@@ -23,15 +23,23 @@ func New() plugins.Plugin {
 }
 
 type watcher struct {
-	w        *fsnotify.Watcher
-	watchSet map[string]bool
+	w           *fsnotify.Watcher
+	watchSet    map[string]bool
 }
 
 // Extend discovers resolved file paths from sibling file plugins and
 // sets up fsnotify watches. Runs during Parse, after file walkers have
 // resolved their paths.
 func (e *watcher) Extend(ps []plugins.Plugin) error {
-	paths := file.FilePaths(ps)
+	var paths []string
+	for _, p := range ps {
+		if sp, ok := p.(plugins.SourcePaths); ok {
+			for _, src := range sp.SourcePaths() {
+				paths = append(paths, src.Path)
+			}
+		}
+	}
+
 	if len(paths) == 0 {
 		return nil
 	}
@@ -47,10 +55,11 @@ func (e *watcher) Extend(ps []plugins.Plugin) error {
 	if e.watchSet == nil {
 		e.watchSet = make(map[string]bool, len(paths))
 	}
+
 	for _, path := range paths {
 		abs, _ := filepath.Abs(path)
 		e.watchSet[abs] = true
-		if !watching(e.w, abs) {
+		if !slices.Contains(e.w.WatchList(), path) {
 			if err := e.w.Add(abs); err != nil {
 				// File may not exist yet; watch the parent directory.
 				e.w.Add(filepath.Dir(abs)) //nolint:errcheck // best-effort fallback
@@ -80,7 +89,8 @@ func (e *watcher) Updated(ctx context.Context) bool {
 				return false
 			}
 			abs, _ := filepath.Abs(event.Name)
-			if !e.watchSet[abs] {
+			dir := filepath.Dir(abs)
+			if !e.watchSet[abs] && !e.watchSet[dir] {
 				continue
 			}
 			if event.Has(fsnotify.Write) || event.Has(fsnotify.Create) {
@@ -104,13 +114,4 @@ func (e *watcher) Updated(ctx context.Context) bool {
 			return false
 		}
 	}
-}
-
-func watching(w *fsnotify.Watcher, path string) bool {
-	for _, p := range w.WatchList() {
-		if p == path {
-			return true
-		}
-	}
-	return false
 }
