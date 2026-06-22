@@ -79,7 +79,7 @@ func TestExtendFindsFiles(t *testing.T) {
 	path := filepath.Join(dir, "config.json")
 	writeJSON(t, path, map[string]any{})
 
-	filePlug := file.New(path, json.Unmarshal, file.Config{Optional: true})
+	filePlug := file.New(file.Absolute(path), json.Unmarshal, file.Optional(true))
 	filePlug.(plugins.Walker).Walk(&struct{}{})
 
 	wPlug := watchfiles.New()
@@ -97,7 +97,7 @@ func TestUpdatedReturnsFalseOnCancelWithNoFiles(t *testing.T) {
 	ext.Extend([]plugins.Plugin{plug}) // no file plugins
 
 	updater := plug.(plugins.Updater)
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel() // cancel immediately
 
 	if updater.Updated(ctx) {
@@ -110,13 +110,13 @@ func TestUpdatedReturnsFalseOnCancel(t *testing.T) {
 	path := filepath.Join(dir, "config.json")
 	writeJSON(t, path, map[string]any{})
 
-	filePlug := file.New(path, json.Unmarshal, file.Config{Optional: true})
+	filePlug := file.New(file.Absolute(path), json.Unmarshal, file.Optional(true))
 	filePlug.(plugins.Walker).Walk(&struct{}{})
 
 	wPlug := watchfiles.New()
 	wPlug.(plugins.Extension).Extend([]plugins.Plugin{filePlug, wPlug})
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan bool, 1)
 
 	go func() {
@@ -141,13 +141,13 @@ func TestUpdatedReturnsTrueOnFileChange(t *testing.T) {
 	path := filepath.Join(dir, "config.json")
 	writeJSON(t, path, map[string]any{"v": 1})
 
-	filePlug := file.New(path, json.Unmarshal, file.Config{Optional: true})
+	filePlug := file.New(file.Absolute(path), json.Unmarshal, file.Optional(true))
 	filePlug.(plugins.Walker).Walk(&struct{}{})
 
 	wPlug := watchfiles.New()
 	wPlug.(plugins.Extension).Extend([]plugins.Plugin{filePlug, wPlug})
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	done := make(chan bool, 1)
@@ -178,7 +178,7 @@ func TestWatchInitialParse(t *testing.T) {
 	conf := newConf(path)
 
 	var got *testConfig
-	err := conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	err := conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		got = c
 		return nil
 	})
@@ -204,7 +204,7 @@ func TestWatchReloadsOnFileChange(t *testing.T) {
 
 	conf := newConf(path)
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	calls := make(chan *testConfig, 10)
@@ -243,7 +243,7 @@ func TestWatchCallbackErrorAborts(t *testing.T) {
 	conf := newConf(path)
 	sentinel := os.ErrPermission
 
-	err := conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	err := conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		return sentinel
 	})
 
@@ -258,7 +258,7 @@ func TestWatchContextCancel(t *testing.T) {
 	writeJSON(t, path, map[string]any{"name": "cancel"})
 
 	conf := newConf(path)
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 
 	done := make(chan error, 1)
 	go func() {
@@ -288,7 +288,7 @@ func TestWatchMultipleReloads(t *testing.T) {
 
 	conf := newConf(path)
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	calls := make(chan *testConfig, 10)
@@ -323,7 +323,7 @@ func TestWatchDefaultsApplied(t *testing.T) {
 	conf := newConf(path)
 
 	var got *testConfig
-	conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		got = c
 		return nil
 	})
@@ -344,7 +344,7 @@ func TestWatchFileOverridesDefaults(t *testing.T) {
 	conf := newConf(path)
 
 	var got *testConfig
-	conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		got = c
 		return nil
 	})
@@ -367,7 +367,7 @@ func TestWatchEnvOverridesFile(t *testing.T) {
 	conf := newConf(path)
 
 	var got *testConfig
-	conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		got = c
 		return nil
 	})
@@ -386,7 +386,7 @@ func TestWatchReloadPreservesEnvAndFlags(t *testing.T) {
 
 	conf := newConf(path)
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	calls := make(chan *testConfig, 10)
@@ -425,7 +425,7 @@ func TestWatchOptionalMissingFile(t *testing.T) {
 	conf := newConf("/nonexistent/config.json")
 
 	var got *testConfig
-	err := conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	err := conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		got = c
 		return nil
 	})
@@ -443,7 +443,7 @@ func TestWatchNoFiles(t *testing.T) {
 	conf := uconfig.New[testConfig]()
 
 	var called bool
-	err := conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	err := conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		called = true
 		return nil
 	})
@@ -463,7 +463,7 @@ func TestWatchBadConfigKeepsOld(t *testing.T) {
 
 	conf := newConf(path)
 
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
 	calls := make(chan *testConfig, 10)
@@ -501,7 +501,7 @@ func TestWatchUsageRequest(t *testing.T) {
 	defer func() { os.Args = origArgs }()
 
 	conf := newConf(path)
-	err := conf.Watch(context.Background(), func(ctx context.Context, c *testConfig) error {
+	err := conf.Watch(t.Context(), func(ctx context.Context, c *testConfig) error {
 		t.Fatal("callback should not be called on usage request")
 		return nil
 	})
